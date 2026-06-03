@@ -1,0 +1,94 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  YOUTH
+  EMPLOYER
+  GOVERNMENT
+  ADMIN
+}
+
+enum Sector {
+  AGRICULTURE
+  CONSTRUCTION
+  SERVICES
+  TECHNOLOGY
+  EDUCATION
+  HEALTH
+  INFORMAL
+  STATE_PROJECT
+}
+
+enum OpportunityType {
+  JOB
+  INTERNSHIP
+  COOPERATIVE
+  STATE_PROJECT
+  PARTNERSHIP
+}
+
+enum ApplicationStatus {
+  PENDING
+  REVIEWED
+  ACCEPTED
+  REJECTED
+}
+
+model User {
+  id            String        @id @default(cuid())
+  name          String
+  email         String        @unique
+  password      String
+  role          Role          @default(YOUTH)
+  phone         String?
+  region        String?
+  city          String?
+  bio           String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  opportunities Opportunity[]
+  applications  Application[]
+}
+
+model Opportunity {
+  id            String          @id @default(cuid())
+  title         String
+  description   String
+  sector        Sector
+  type          OpportunityType
+  region        String
+  city          String
+  latitude      Float
+  longitude     Float
+  slots         Int             @default(1)
+  deadline      DateTime?
+  contactEmail  String?
+  contactPhone  String?
+  isStateFunded Boolean         @default(false)
+  isActive      Boolean         @default(true)
+  employerId    String
+  employer      User            @relation(fields: [employerId], references: [id])
+  applications  Application[]
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+}
+
+model Application {
+  id            String            @id @default(cuid())
+  userId        String
+  opportunityId String
+  user          User              @relation(fields: [userId], references: [id])
+  opportunity   Opportunity       @relation(fields: [opportunityId], references: [id])
+  message       String?
+  status        ApplicationStatus @default(PENDING)
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  @@unique([userId, opportunityId])
+}
